@@ -1,0 +1,110 @@
+CREATE TABLE mobile_money_providers (
+
+    provider_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    provider_code VARCHAR(30) UNIQUE NOT NULL,
+
+    provider_name VARCHAR(100) NOT NULL,
+
+    country VARCHAR(100),
+
+    currency_code VARCHAR(10),
+
+    api_environment ENUM(
+        'SANDBOX',
+        'PRODUCTION'
+    ) DEFAULT 'SANDBOX',
+
+    is_active BOOLEAN DEFAULT TRUE,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+
+);
+
+CREATE TABLE mobile_money_wallet_statuses (
+
+    wallet_status_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    status_code VARCHAR(30) UNIQUE,
+
+    status_name VARCHAR(100),
+
+    description TEXT
+
+);
+
+CREATE TABLE mobile_money_wallets (
+
+    wallet_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    customer_id BIGINT NOT NULL,
+
+    provider_id BIGINT NOT NULL,
+
+    wallet_status_id BIGINT NOT NULL,
+
+    phone_number VARCHAR(20) UNIQUE NOT NULL,
+
+    wallet_name VARCHAR(150),
+
+    is_default BOOLEAN DEFAULT FALSE,
+
+    is_active BOOLEAN DEFAULT TRUE,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(customer_id)
+        REFERENCES customers(customer_id),
+
+    FOREIGN KEY(provider_id)
+        REFERENCES mobile_money_providers(provider_id),
+
+    FOREIGN KEY(wallet_status_id)
+        REFERENCES mobile_money_wallet_statuses(wallet_status_id)
+
+);
+
+CREATE TABLE wallet_transaction_statuses (
+
+    wallet_transaction_status_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    status_code VARCHAR(30) UNIQUE,
+
+    status_name VARCHAR(100)
+
+);
+
+CREATE TABLE wallet_transactions (
+
+    wallet_transaction_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+
+    transaction_id BIGINT NOT NULL,
+
+    wallet_id BIGINT NOT NULL,
+
+    wallet_transaction_status_id BIGINT NOT NULL,
+
+    provider_reference VARCHAR(100),
+
+    provider_request_id VARCHAR(100),
+
+    provider_response TEXT,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(transaction_id)
+        REFERENCES transactions(transaction_id),
+
+    FOREIGN KEY(wallet_id)
+        REFERENCES mobile_money_wallets(wallet_id),
+
+    FOREIGN KEY(wallet_transaction_status_id)
+        REFERENCES wallet_transaction_statuses(wallet_transaction_status_id)
+
+);
